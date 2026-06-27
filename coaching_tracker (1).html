@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anudip's Coaching Tracker</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap');
+
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --surface3: #222d42;
+    --border: #2a3550;
+    --accent: #6c63ff;
+    --accent2: #a78bfa;
+    --accent-glow: rgba(108,99,255,0.25);
+    --physics: #3b82f6;
+    --chemistry: #10b981;
+    --english: #f59e0b;
+    --math: #ef4444;
+    --text: #e2e8f0;
+    --text2: #94a3b8;
+    --text3: #64748b;
+    --success: #22c55e;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --card-radius: 16px;
+    --transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', 'Noto Sans Bengali', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== STARS BG ===== */
+  .stars {
+    position: fixed; top:0; left:0; width:100%; height:100%;
+    pointer-events: none; z-index:0;
+    background: radial-gradient(ellipse at 20% 50%, rgba(108,99,255,0.05) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 20%, rgba(167,139,250,0.05) 0%, transparent 50%);
+  }
+
+  /* ===== LOGIN PAGE ===== */
+  #loginPage {
+    position: fixed; inset:0; z-index:1000;
+    display: flex; flex-direction:column; align-items:center; justify-content:center;
+    background: var(--bg);
+    padding: 20px;
+  }
+
+  .login-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 40px 36px;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 0 60px rgba(108,99,255,0.15);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .login-card::before {
+    content: '';
+    position: absolute;
+    top: -2px; left: -2px; right: -2px; bottom: -2px;
+    background: linear-gradient(135deg, var(--accent), transparent, var(--accent2));
+    border-radius: 25px;
+    z-index: -1;
+    opacity: 0.4;
+  }
+
+  .login-logo {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+
+  .login-logo .icon {
+    font-size: 48px;
+    display: block;
+    margin-bottom: 8px;
+    filter: drop-shadow(0 0 20px var(--accent));
+  }
+
+  .login-logo h1 {
+    font-size: 22px;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .login-logo p {
+    color: var(--text2);
+    font-size: 13px;
+    margin-top: 4px;
+  }
+
+  .login-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+  }
+
+  .user-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .user-btn {
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 10px;
+    cursor: pointer;
+    transition: var(--transition);
+    text-align: center;
+    color: var(--text);
+  }
+
+  .user-btn:hover, .user-btn.selected {
+    border-color: var(--accent);
+    background: rgba(108,99,255,0.1);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px var(--accent-glow);
+  }
+
+  .user-btn .emoji { font-size: 28px; display:block; margin-bottom:6px; }
+  .user-btn .uname { font-size: 13px; font-weight: 600; display:block; }
+  .user-btn .urole { font-size: 11px; color: var(--text3); display:block; margin-top:2px; }
+
+  .pin-section { margin-bottom: 20px; }
+  .pin-section label { display:block; font-size:13px; color:var(--text2); margin-bottom:8px; font-weight:500; }
+  .pin-input {
+    width: 100%;
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-size: 16px;
+    font-family: monospace;
+    letter-spacing: 4px;
+    transition: var(--transition);
+    outline: none;
+  }
+  .pin-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+
+  .login-btn {
+    width: 100%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none;
+    border-radius: 12px;
+    padding: 14px;
+    color: white;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: var(--transition);
+    letter-spacing: 0.5px;
+  }
+
+  .login-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 32px var(--accent-glow);
+  }
+
+  .login-error {
+    color: var(--danger);
+    font-size: 13px;
+    text-align: center;
+    margin-top: 12px;
+    display: none;
+    animation: shake 0.4s ease;
+  }
+
+  @keyframes shake {
+    0%,100%{transform:translateX(0)}
+    25%{transform:translateX(-8px)}
+    75%{transform:translateX(8px)}
+  }
+
+  /* ===== MAIN APP ===== */
+  #app { display:none; position:relative; z-index:1; min-height:100vh; }
+
+  /* TOP NAV */
+  .topnav {
+    position: sticky; top:0; z-index:100;
+    background: rgba(10,14,26,0.9);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px;
+    display: flex; align-items:center; justify-content:space-between;
+    height: 60px;
+  }
+
+  .nav-brand {
+    display:flex; align-items:center; gap:10px;
+    font-size: 16px; font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .nav-user {
+    display:flex; align-items:center; gap:10px;
+  }
+
+  .nav-user-badge {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent2);
+  }
+
+  .logout-btn {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    color: var(--text3);
+    cursor: pointer;
+    font-size: 12px;
+    transition: var(--transition);
+  }
+  .logout-btn:hover { border-color: var(--danger); color:var(--danger); }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    padding: 0 16px;
+    gap: 4px;
+  }
+
+  .tab-btn {
+    background: none;
+    border: none;
+    padding: 14px 16px;
+    color: var(--text3);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: var(--transition);
+    border-bottom: 3px solid transparent;
+    position: relative;
+  }
+
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* MAIN CONTENT */
+  .main { padding: 20px; max-width: 900px; margin: 0 auto; }
+  .section { display:none; }
+  .section.active { display:block; }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--card-radius);
+    padding: 20px;
+    margin-bottom: 16px;
+    transition: var(--transition);
+  }
+
+  .card:hover { border-color: var(--surface3); }
+
+  .card-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 16px;
+    display:flex; align-items:center; gap:8px;
+  }
+
+  /* SUBJECT CARDS */
+  .subject-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--card-radius);
+    padding: 18px;
+    margin-bottom: 12px;
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .subject-card::before {
+    content:'';
+    position:absolute; top:0; left:0; width:4px; height:100%;
+  }
+
+  .subject-card.physics::before { background: var(--physics); }
+  .subject-card.chemistry::before { background: var(--chemistry); }
+  .subject-card.english::before { background: var(--english); }
+  .subject-card.math::before { background: var(--math); }
+
+  .subject-header {
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom: 14px;
+  }
+
+  .subject-info { display:flex; align-items:center; gap:12px; }
+  .subject-icon { font-size: 24px; }
+  .subject-name { font-size: 15px; font-weight: 700; }
+  .subject-teacher { font-size: 12px; color: var(--text3); }
+  .subject-fee {
+    font-size: 14px; font-weight: 700; color: var(--accent2);
+  }
+
+  /* MONTH CALENDAR */
+  .month-section { margin-bottom: 24px; }
+  .month-title {
+    font-size: 16px; font-weight: 700;
+    margin-bottom: 12px;
+    display:flex; align-items:center; justify-content:space-between;
+    gap: 8px;
+  }
+
+  .month-badge {
+    font-size: 11px; padding: 3px 10px;
+    border-radius: 20px;
+    background: var(--surface2);
+    color: var(--text3);
+    font-weight: 500;
+  }
+
+  .month-badge.paid { background: rgba(34,197,94,0.15); color: var(--success); }
+  .month-badge.unpaid { background: rgba(239,68,68,0.15); color: var(--danger); }
+
+  /* CALENDAR GRID */
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+
+  .cal-header {
+    text-align:center; font-size:10px; font-weight:700;
+    color: var(--text3); padding: 4px;
+    text-transform: uppercase;
+  }
+
+  .cal-day {
+    aspect-ratio: 1;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    border-radius: 8px;
+    font-size: 11px; font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    border: 1.5px solid transparent;
+    position: relative;
+    background: var(--surface2);
+    color: var(--text2);
+    min-height: 36px;
+  }
+
+  .cal-day:hover:not(.empty) { border-color: var(--accent); }
+  .cal-day.empty { background: transparent; cursor:default; }
+  .cal-day.today { border-color: var(--accent); color: var(--accent); }
+  .cal-day.class-day { background: rgba(108,99,255,0.15); border-color: var(--accent); color: var(--accent2); }
+  .cal-day.class-day::after {
+    content:'✓';
+    font-size: 10px;
+    position: absolute;
+    bottom: 2px;
+    color: var(--success);
+  }
+
+  .cal-day .day-num { font-size: 12px; }
+  .cal-day .day-name { font-size: 8px; color: var(--text3); }
+
+  /* PAYMENT SECTION */
+  .pay-btn {
+    display: flex; align-items:center; justify-content:center;
+    gap: 8px;
+    width: 100%;
+    padding: 11px;
+    border-radius: 10px;
+    border: 1.5px solid;
+    font-size: 13px; font-weight: 700;
+    cursor: pointer;
+    transition: var(--transition);
+    margin-top: 12px;
+  }
+
+  .pay-btn.paid-btn { border-color: var(--success); color:var(--success); background: rgba(34,197,94,0.07); }
+  .pay-btn.unpaid-btn { border-color: var(--danger); color:var(--danger); background: rgba(239,68,68,0.07); }
+  .pay-btn:hover { transform: translateY(-2px); }
+  .pay-btn.paid-btn:hover { background: rgba(34,197,94,0.15); }
+  .pay-btn.unpaid-btn:hover { background: rgba(239,68,68,0.15); }
+
+  /* TEACHER LOG */
+  .teacher-log-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .input-field {
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 12px;
+    color: var(--text);
+    font-size: 13px;
+    outline: none;
+    transition: var(--transition);
+    width: 100%;
+  }
+  .input-field:focus { border-color: var(--accent); }
+
+  .mini-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 14px;
+    color: var(--text2);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    white-space: nowrap;
+  }
+  .mini-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .mini-btn.danger:hover { border-color: var(--danger); color: var(--danger); }
+
+  /* STATS */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+  }
+
+  .stat-card .stat-val {
+    font-size: 26px; font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .stat-card .stat-lbl { font-size: 11px; color: var(--text3); margin-top: 4px; font-weight: 600; }
+
+  /* CHART CONTAINER */
+  .chart-wrap {
+    position: relative;
+    background: var(--surface2);
+    border-radius: 12px;
+    padding: 20px;
+    height: 240px;
+  }
+
+  /* NOTIFICATION */
+  .notif-bar {
+    background: rgba(239,68,68,0.1);
+    border: 1px solid rgba(239,68,68,0.3);
+    border-radius: 10px;
+    padding: 12px 16px;
+    display:flex; align-items:center; gap:10px;
+    margin-bottom: 12px;
+    animation: pulse-red 2s infinite;
+  }
+
+  @keyframes pulse-red {
+    0%,100%{ box-shadow: 0 0 0 0 rgba(239,68,68,0); }
+    50%{ box-shadow: 0 0 0 6px rgba(239,68,68,0.1); }
+  }
+
+  .notif-bar .notif-icon { font-size: 20px; flex-shrink:0; }
+  .notif-bar .notif-text { font-size: 13px; color: var(--text); }
+  .notif-bar .notif-text strong { color: var(--danger); }
+
+  /* PAYMENT ANIMATION */
+  .payment-clear-anim {
+    position: fixed; inset:0; z-index:9999;
+    background: rgba(0,0,0,0.8);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    display: none;
+  }
+
+  .payment-clear-anim.show { display:flex; }
+
+  .anim-card {
+    background: var(--surface);
+    border: 1px solid var(--success);
+    border-radius: 20px;
+    padding: 40px;
+    text-align:center;
+    max-width: 320px;
+    box-shadow: 0 0 60px rgba(34,197,94,0.3);
+    animation: popIn 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  }
+
+  @keyframes popIn {
+    from { transform: scale(0.5); opacity:0; }
+    to { transform: scale(1); opacity:1; }
+  }
+
+  .anim-check { font-size: 64px; animation: spin 0.6s ease; display:block; }
+  @keyframes spin { from{transform:rotateY(90deg)} to{transform:rotateY(0)} }
+
+  .anim-subject {
+    font-size: 22px; font-weight: 800;
+    margin: 12px 0 6px;
+    background: linear-gradient(135deg, var(--success), #86efac);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .anim-month { font-size: 14px; color: var(--text2); margin-bottom: 16px; }
+
+  .confetti-piece {
+    position:absolute;
+    width:8px; height:8px;
+    border-radius: 2px;
+    animation: confetti-fall 2s linear forwards;
+  }
+
+  @keyframes confetti-fall {
+    0%{ transform: translateY(-100px) rotate(0deg); opacity:1; }
+    100%{ transform: translateY(100vh) rotate(720deg); opacity:0; }
+  }
+
+  /* YEAR SUMMARY */
+  .year-total-card {
+    background: linear-gradient(135deg, rgba(108,99,255,0.1), rgba(167,139,250,0.1));
+    border: 1px solid rgba(108,99,255,0.3);
+    border-radius: var(--card-radius);
+    padding: 24px;
+    text-align:center;
+    margin-top: 20px;
+  }
+
+  .year-total-label { font-size: 13px; color: var(--text2); font-weight: 600; margin-bottom: 8px; }
+  .year-total-amount {
+    font-size: 40px; font-weight: 900;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .year-total-amount span { font-size: 20px; }
+
+  /* CANVAS */
+  canvas { width: 100% !important; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width:6px; height:6px; }
+  ::-webkit-scrollbar-track { background: var(--surface); }
+  ::-webkit-scrollbar-thumb { background: var(--surface3); border-radius:3px; }
+
+  /* MOBILE */
+  @media(max-width:600px) {
+    .main { padding: 12px; }
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .cal-day { min-height: 30px; font-size: 10px; }
+    .teacher-log-row { grid-template-columns: 1fr; }
+  }
+
+  .section-heading {
+    font-size: 20px; font-weight: 800;
+    margin-bottom: 20px;
+    display:flex; align-items:center; gap:10px;
+  }
+
+  .badge {
+    font-size: 11px; padding: 3px 10px;
+    border-radius: 20px;
+    background: var(--accent-glow);
+    color: var(--accent2);
+    font-weight: 600;
+  }
+
+  .divider {
+    border:none; border-top: 1px solid var(--border);
+    margin: 16px 0;
+  }
+
+  .class-count-badge {
+    background: var(--surface3);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent2);
+  }
+</style>
+</head>
+<body>
+
+<div class="stars"></div>
+
+<!-- LOGIN -->
+<div id="loginPage">
+  <div class="login-card">
+    <div class="login-logo">
+      <span class="icon">🎓</span>
+      <h1>Coaching Tracker</h1>
+      <p>Anudip Sarker — Class 12</p>
+    </div>
+    <div class="login-label">Login as</div>
+    <div class="user-grid">
+      <div class="user-btn" onclick="selectUser('anudip')" id="btn-anudip">
+        <span class="emoji">🧑‍🎓</span>
+        <span class="uname">Anudip</span>
+        <span class="urole">Student</span>
+      </div>
+      <div class="user-btn" onclick="selectUser('father')" id="btn-father">
+        <span class="emoji">👨</span>
+        <span class="uname">Madhu Sodhan</span>
+        <span class="urole">Father</span>
+      </div>
+      <div class="user-btn" onclick="selectUser('mother')" id="btn-mother">
+        <span class="emoji">👩</span>
+        <span class="uname">Smriti</span>
+        <span class="urole">Mother</span>
+      </div>
+      <div class="user-btn" onclick="selectUser('others')" id="btn-others">
+        <span class="emoji">👤</span>
+        <span class="uname">Others</span>
+        <span class="urole">Guest</span>
+      </div>
+    </div>
+    <div class="pin-section">
+      <label>Password</label>
+      <input type="password" class="pin-input" id="pinInput" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="login-btn" onclick="doLogin()">Login →</button>
+    <div class="login-error" id="loginError">❌ ভুল পাসওয়ার্ড! আবার চেষ্টা করুন।</div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+  <nav class="topnav">
+    <div class="nav-brand">🎓 Coaching Tracker</div>
+    <div class="nav-user">
+      <span class="nav-user-badge" id="navUserName">Anudip</span>
+      <button class="logout-btn" onclick="doLogout()">Logout</button>
+    </div>
+  </nav>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('home')">🏠 Home</button>
+    <button class="tab-btn" onclick="showTab('calendar')">📅 Calendar</button>
+    <button class="tab-btn" onclick="showTab('classes')">📚 Classes</button>
+    <button class="tab-btn" onclick="showTab('teacher')">👨‍🏫 Teacher Log</button>
+    <button class="tab-btn" onclick="showTab('summary')">📊 Summary</button>
+  </div>
+
+  <div class="main">
+
+    <!-- HOME -->
+    <div class="section active" id="sec-home">
+      <div class="section-heading">👋 স্বাগতম <span id="homeUserName">Anudip</span>! <span class="badge">2026</span></div>
+
+      <div id="notifBar"></div>
+
+      <div class="stats-row" id="homeStats"></div>
+
+      <div class="card">
+        <div class="card-title">📅 এই মাসের অবস্থা</div>
+        <div id="monthStatusGrid"></div>
+      </div>
+
+      <div class="year-total-card">
+        <div class="year-total-label">২০২৬ সালে মোট খরচ</div>
+        <div class="year-total-amount"><span>৳</span><span id="yearTotal">0</span></div>
+      </div>
+    </div>
+
+    <!-- CALENDAR -->
+    <div class="section" id="sec-calendar">
+      <div class="section-heading">📅 ২০২৬ বাকি মাসগুলো</div>
+      <div id="calendarGrid"></div>
+    </div>
+
+    <!-- CLASSES -->
+    <div class="section" id="sec-classes">
+      <div class="section-heading">📚 ক্লাস ট্র্যাকার</div>
+
+      <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;">
+        <select class="input-field" id="classSubjectSel" style="max-width:200px;">
+          <option value="physics">⚛️ Physics</option>
+          <option value="chemistry">🧪 Chemistry</option>
+          <option value="english">📖 English</option>
+          <option value="math">📐 Math</option>
+        </select>
+        <select class="input-field" id="classMonthSel" style="max-width:180px;"></select>
+      </div>
+
+      <div id="classTracker"></div>
+    </div>
+
+    <!-- TEACHER LOG -->
+    <div class="section" id="sec-teacher">
+      <div class="section-heading">👨‍🏫 Teacher Log</div>
+      <div id="teacherLogSection"></div>
+    </div>
+
+    <!-- SUMMARY -->
+    <div class="section" id="sec-summary">
+      <div class="section-heading">📊 Summary & Statistics</div>
+      <div id="summarySection"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- PAYMENT ANIMATION -->
+<div class="payment-clear-anim" id="payAnim">
+  <div id="confettiContainer" style="position:fixed;inset:0;pointer-events:none;"></div>
+  <div class="anim-card">
+    <span class="anim-check" id="animCheck">✅</span>
+    <div class="anim-subject" id="animSubject">Physics</div>
+    <div class="anim-month" id="animMonth">জুলাই ২০২৬</div>
+    <div style="font-size:13px;color:var(--text2);margin-bottom:20px;">Payment সম্পন্ন হয়েছে! 🎉</div>
+    <button class="login-btn" onclick="closePayAnim()" style="max-width:200px;margin:0 auto;">ঠিক আছে</button>
+  </div>
+</div>
+
+<script>
+// ===== DATA =====
+const USERS = {
+  anudip: { name: 'Anudip Sarker', role:'Student', emoji:'🧑‍🎓', pass:'19022011' },
+  father: { name: 'Madhu Sodhan Sarker', role:'Father', emoji:'👨', pass:'18101977' },
+  mother: { name: 'Smriti Sarker', role:'Mother', emoji:'👩', pass:'199063' },
+  others: { name: 'Others', role:'Guest', emoji:'👤', pass:'7777777' }
+};
+
+const SUBJECTS = {
+  physics:   { name:'Physics', emoji:'⚛️', teacher:'Md. Iqbal Bahar', fee:1200, color:'var(--physics)' },
+  chemistry: { name:'Chemistry', emoji:'🧪', teacher:'Hasibur Rahman', fee:1200, color:'var(--chemistry)' },
+  english:   { name:'English (1st+2nd)', emoji:'📖', teacher:'Shahin Zaman', fee:1500, color:'var(--english)' },
+  math:      { name:'Math (Higher+General)', emoji:'📐', teacher:'Jamal Uddin', fee:1500, color:'var(--math)' }
+};
+
+const MONTHS_2026 = [
+  'জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন',
+  'জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'
+];
+
+const DAYS_BN = ['রবি','সোম','মঙ্গল','বুধ','বৃহ','শুক্র','শনি'];
+
+const TODAY = new Date();
+const CUR_YEAR = 2026;
+// App starts from July (index 6)
+const START_MONTH = 6;
+const CUR_MONTH = Math.max(TODAY.getMonth(), START_MONTH);
+
+// STORAGE KEY
+const STORAGE_KEY = 'coachingTracker_v2';
+
+let currentUser = null;
+let selectedUserKey = null;
+
+// ===== STATE =====
+function defaultState() {
+  return {
+    payments: {}, // key: "subject_monthIdx" => true/false
+    classDays: {}, // key: "subject_monthIdx_day" => true/false
+    teacherLog: {}, // key: "subject_monthIdx" => [{time, late}]
+  };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  return defaultState();
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+let state = loadState();
+
+// ===== LOGIN =====
+function selectUser(key) {
+  selectedUserKey = key;
+  document.querySelectorAll('.user-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById('btn-'+key).classList.add('selected');
+  document.getElementById('pinInput').focus();
+}
+
+function doLogin() {
+  if (!selectedUserKey) { showLoginError('একজন user সিলেক্ট করুন!'); return; }
+  const pin = document.getElementById('pinInput').value;
+  const user = USERS[selectedUserKey];
+  if (pin === user.pass) {
+    currentUser = selectedUserKey;
+    document.getElementById('loginPage').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    document.getElementById('navUserName').textContent = user.emoji + ' ' + user.name.split(' ')[0];
+    document.getElementById('homeUserName').textContent = user.name.split(' ')[0];
+    renderAll();
+  } else {
+    showLoginError('❌ ভুল পাসওয়ার্ড! আবার চেষ্টা করুন।');
+    document.getElementById('pinInput').value = '';
+  }
+}
+
+function showLoginError(msg) {
+  const el = document.getElementById('loginError');
+  el.textContent = msg;
+  el.style.display = 'block';
+  setTimeout(() => el.style.display = 'none', 3000);
+}
+
+function doLogout() {
+  currentUser = null;
+  selectedUserKey = null;
+  document.getElementById('pinInput').value = '';
+  document.querySelectorAll('.user-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById('loginPage').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+}
+
+// ===== TABS =====
+function showTab(t) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('sec-'+t).classList.add('active');
+  const idx = ['home','calendar','classes','teacher','summary'].indexOf(t);
+  document.querySelectorAll('.tab-btn')[idx].classList.add('active');
+  if(t==='calendar') renderCalendar();
+  if(t==='classes') renderClasses();
+  if(t==='teacher') renderTeacherLog();
+  if(t==='summary') renderSummary();
+}
+
+// ===== RENDER ALL =====
+function renderAll() {
+  renderHome();
+}
+
+// ===== HOME =====
+function renderHome() {
+  renderNotifications();
+  renderHomeStats();
+  renderMonthStatus();
+  renderYearTotal();
+}
+
+function renderNotifications() {
+  const bar = document.getElementById('notifBar');
+  bar.innerHTML = '';
+  const cur = CUR_MONTH;
+  Object.keys(SUBJECTS).forEach(sub => {
+    const key = sub + '_' + cur;
+    if (!state.payments[key]) {
+      bar.innerHTML += `
+        <div class="notif-bar">
+          <span class="notif-icon">🔔</span>
+          <div class="notif-text">
+            <strong>${SUBJECTS[sub].emoji} ${SUBJECTS[sub].name}</strong> — এই মাসের (${MONTHS_2026[cur]}) Payment বাকি আছে!
+          </div>
+        </div>`;
+      playNotifSound();
+    }
+  });
+}
+
+function playNotifSound() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.type = 'sine'; osc.frequency.value = 880;
+    gain.gain.setValueAtTime(0.1, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime+0.3);
+    osc.start(); osc.stop(ctx.currentTime+0.3);
+  } catch(e){}
+}
+
+function renderHomeStats() {
+  const el = document.getElementById('homeStats');
+  let totalClasses = 0, totalPaid = 0, totalDue = 0;
+
+  Object.keys(SUBJECTS).forEach(sub => {
+    Object.keys(state.classDays || {}).forEach(k => {
+      if (k.startsWith(sub+'_') && state.classDays[k]) totalClasses++;
+    });
+    for(let m=START_MONTH; m<12; m++) {
+      if(state.payments[sub+'_'+m]) totalPaid += SUBJECTS[sub].fee;
+      else totalDue += SUBJECTS[sub].fee;
+    }
+  });
+
+  el.innerHTML = `
+    <div class="stat-card"><div class="stat-val">${totalClasses}</div><div class="stat-lbl">মোট ক্লাস</div></div>
+    <div class="stat-card"><div class="stat-val" style="background:linear-gradient(135deg,var(--success),#86efac);-webkit-background-clip:text;-webkit-text-fill-color:transparent">৳${totalPaid.toLocaleString()}</div><div class="stat-lbl">মোট পেমেন্ট</div></div>
+    <div class="stat-card"><div class="stat-val" style="background:linear-gradient(135deg,var(--danger),#fca5a5);-webkit-background-clip:text;-webkit-text-fill-color:transparent">৳${totalDue.toLocaleString()}</div><div class="stat-lbl">বাকি আছে</div></div>
+    <div class="stat-card"><div class="stat-val">${CUR_MONTH+1}</div><div class="stat-lbl">চলতি মাস</div></div>
+  `;
+}
+
+function renderMonthStatus() {
+  const el = document.getElementById('monthStatusGrid');
+  el.innerHTML = '';
+  Object.keys(SUBJECTS).forEach(sub => {
+    const sub_data = SUBJECTS[sub];
+    const key = sub + '_' + CUR_MONTH;
+    const paid = !!state.payments[key];
+    const classDays = countClassDays(sub, CUR_MONTH);
+    el.innerHTML += `
+      <div class="subject-card ${sub}" style="margin-bottom:10px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span style="font-size:22px">${sub_data.emoji}</span>
+            <div>
+              <div style="font-size:14px;font-weight:700">${sub_data.name}</div>
+              <div style="font-size:11px;color:var(--text3)">${sub_data.teacher} • ৳${sub_data.fee}</div>
+            </div>
+          </div>
+          <div>
+            <div class="class-count-badge">${classDays} ক্লাস</div>
+          </div>
+        </div>
+        <button class="pay-btn ${paid?'paid-btn':'unpaid-btn'}" onclick="togglePayment('${sub}',${CUR_MONTH})">
+          ${paid ? '✅ পেমেন্ট হয়েছে' : '❌ পেমেন্ট বাকি — ক্লিক করুন'}
+        </button>
+      </div>`;
+  });
+}
+
+function renderYearTotal() {
+  let total = 0;
+  Object.keys(SUBJECTS).forEach(sub => {
+    for(let m=START_MONTH;m<12;m++){
+      if(state.payments[sub+'_'+m]) total += SUBJECTS[sub].fee;
+    }
+  });
+  document.getElementById('yearTotal').textContent = total.toLocaleString();
+}
+
+function countClassDays(sub, month) {
+  let c = 0;
+  Object.keys(state.classDays||{}).forEach(k => {
+    if(k.startsWith(sub+'_'+month+'_') && state.classDays[k]) c++;
+  });
+  return c;
+}
+
+// ===== PAYMENT TOGGLE =====
+function togglePayment(sub, month) {
+  const key = sub+'_'+month;
+  const wasPaid = !!state.payments[key];
+
+  if(wasPaid) {
+    // Undo confirmation popup
+    showUndoConfirm(sub, month);
+    return;
+  }
+
+  // Mark as paid
+  state.payments[key] = true;
+  saveState();
+  showPayAnim(sub, month);
+  renderHome();
+  // re-render classes tab if visible
+  if(document.getElementById('sec-classes').classList.contains('active')) renderClasses();
+}
+
+function showUndoConfirm(sub, month) {
+  const s = SUBJECTS[sub];
+  const existing = document.getElementById('undoModal');
+  if(existing) existing.remove();
+
+  const modal = document.createElement('div');
+  modal.id = 'undoModal';
+  modal.style.cssText = `position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,0.75);display:flex;align-items:center;justify-content:center;padding:20px;`;
+  modal.innerHTML = `
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:32px;max-width:320px;width:100%;text-align:center;animation:popIn 0.3s cubic-bezier(0.34,1.56,0.64,1);">
+      <div style="font-size:48px;margin-bottom:12px;">⚠️</div>
+      <div style="font-size:16px;font-weight:800;color:var(--text);margin-bottom:8px;">Payment বাতিল করবে?</div>
+      <div style="font-size:13px;color:var(--text2);margin-bottom:24px;">
+        ${s.emoji} <strong>${s.name}</strong><br>
+        ${MONTHS_2026[month]} ২০২৬ — এর payment <span style="color:var(--danger);font-weight:700;">unpaid</span> করা হবে।
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button onclick="confirmUndo('${sub}',${month})" style="flex:1;background:rgba(239,68,68,0.1);border:1.5px solid var(--danger);border-radius:10px;padding:11px;color:var(--danger);font-size:13px;font-weight:700;cursor:pointer;">হ্যাঁ, বাতিল করো</button>
+        <button onclick="document.getElementById('undoModal').remove()" style="flex:1;background:var(--surface2);border:1.5px solid var(--border);border-radius:10px;padding:11px;color:var(--text2);font-size:13px;font-weight:700;cursor:pointer;">না, রাখো</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+  modal.onclick = (e) => { if(e.target===modal) modal.remove(); };
+}
+
+function confirmUndo(sub, month) {
+  document.getElementById('undoModal').remove();
+  const key = sub+'_'+month;
+  delete state.payments[key];
+  saveState();
+  renderHome();
+  if(document.getElementById('sec-classes').classList.contains('active')) renderClasses();
+}
+
+function showPayAnim(sub, month) {
+  const s = SUBJECTS[sub];
+  document.getElementById('animSubject').textContent = s.emoji + ' ' + s.name;
+  document.getElementById('animMonth').textContent = MONTHS_2026[month] + ' ২০২৬';
+  document.getElementById('animCheck').textContent = s.emoji;
+
+  const anim = document.getElementById('payAnim');
+  anim.classList.add('show');
+
+  // Confetti
+  const conf = document.getElementById('confettiContainer');
+  conf.innerHTML = '';
+  const colors = ['#6c63ff','#a78bfa','#22c55e','#f59e0b','#ef4444','#3b82f6'];
+  for(let i=0;i<60;i++){
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.cssText = `
+      left:${Math.random()*100}%;
+      top:-10px;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      animation-delay:${Math.random()*1}s;
+      animation-duration:${1.5+Math.random()}s;
+      transform:rotate(${Math.random()*360}deg);
+    `;
+    conf.appendChild(piece);
+  }
+
+  // Sound
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const notes = [523,659,784,1047];
+    notes.forEach((f,i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.type = 'sine'; osc.frequency.value = f;
+      gain.gain.setValueAtTime(0, ctx.currentTime+i*0.1);
+      gain.gain.linearRampToValueAtTime(0.15, ctx.currentTime+i*0.1+0.05);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime+i*0.1+0.3);
+      osc.start(ctx.currentTime+i*0.1);
+      osc.stop(ctx.currentTime+i*0.1+0.3);
+    });
+  } catch(e){}
+}
+
+function closePayAnim() {
+  document.getElementById('payAnim').classList.remove('show');
+  document.getElementById('confettiContainer').innerHTML = '';
+}
+
+// ===== CALENDAR =====
+function renderCalendar() {
+  const el = document.getElementById('calendarGrid');
+  el.innerHTML = '';
+  // Show months from July (START_MONTH) to December
+  for(let m = START_MONTH; m < 12; m++) {
+    el.innerHTML += buildMonthCal(m);
+  }
+}
+
+function buildMonthCal(monthIdx) {
+  const firstDay = new Date(CUR_YEAR, monthIdx, 1).getDay();
+  const daysInMonth = new Date(CUR_YEAR, monthIdx+1, 0).getDate();
+  const dayNames = ['Su','Mo','Tu','We','Th','Fr','Sa'];
+  const dayNamesBn = ['রবি','সোম','মঙ্গল','বুধ','বৃহ','শুক্র','শনি'];
+
+  let html = `<div class="card" style="margin-bottom:16px;">
+    <div class="card-title">📅 ${MONTHS_2026[monthIdx]} ${CUR_YEAR}</div>
+    <div class="cal-grid">`;
+
+  dayNames.forEach((d,i) => {
+    html += `<div class="cal-header">${dayNamesBn[i]}</div>`;
+  });
+
+  for(let i=0;i<firstDay;i++) html += `<div class="cal-day empty"></div>`;
+
+  for(let d=1;d<=daysInMonth;d++){
+    const dateObj = new Date(CUR_YEAR, monthIdx, d);
+    const isToday = d===TODAY.getDate() && monthIdx===TODAY.getMonth() && CUR_YEAR===TODAY.getFullYear();
+    const bn = ['রবি','সোম','মঙ্গল','বুধ','বৃহ','শুক্র','শনি'][dateObj.getDay()];
+    html += `<div class="cal-day ${isToday?'today':''}">
+      <span class="day-num">${d}</span>
+      <span class="day-name">${bn}</span>
+    </div>`;
+  }
+
+  html += '</div></div>';
+  return html;
+}
+
+// ===== CLASSES =====
+function renderClasses() {
+  populateMonthSel();
+  const sub = document.getElementById('classSubjectSel').value;
+  const month = parseInt(document.getElementById('classMonthSel').value);
+  renderClassGrid(sub, month);
+}
+
+function populateMonthSel() {
+  const sel = document.getElementById('classMonthSel');
+  if(sel.options.length > 0) return;
+  for(let m=START_MONTH;m<12;m++){
+    const opt = document.createElement('option');
+    opt.value = m;
+    opt.textContent = MONTHS_2026[m];
+    if(m===CUR_MONTH) opt.selected = true;
+    sel.appendChild(opt);
+  }
+  sel.onchange = renderClasses;
+  document.getElementById('classSubjectSel').onchange = renderClasses;
+}
+
+function renderClassGrid(sub, month) {
+  const el = document.getElementById('classTracker');
+  const sub_data = SUBJECTS[sub];
+  const firstDay = new Date(CUR_YEAR, month, 1).getDay();
+  const daysInMonth = new Date(CUR_YEAR, month+1, 0).getDate();
+  const classCount = countClassDays(sub, month);
+  const paid = !!state.payments[sub+'_'+month];
+
+  let html = `
+    <div class="subject-card ${sub}" style="margin-bottom:12px;">
+      <div class="subject-header">
+        <div class="subject-info">
+          <span class="subject-icon">${sub_data.emoji}</span>
+          <div>
+            <div class="subject-name">${sub_data.name}</div>
+            <div class="subject-teacher">Sir/Ma'am: ${sub_data.teacher}</div>
+          </div>
+        </div>
+        <div>
+          <div class="subject-fee">৳${sub_data.fee}</div>
+          <div class="class-count-badge" style="margin-top:4px;display:inline-block">${classCount} ক্লাস</div>
+        </div>
+      </div>
+      <hr class="divider">
+      <div style="font-size:13px;font-weight:600;color:var(--text2);margin-bottom:10px;">
+        ${MONTHS_2026[month]} — ক্লাস হয়েছে সেই দিনে টিক দিন
+      </div>
+      <div class="cal-grid">`;
+
+  const dayNames = ['রবি','সোম','মঙ্গল','বুধ','বৃহ','শুক্র','শনি'];
+  dayNames.forEach(d => html += `<div class="cal-header">${d}</div>`);
+
+  for(let i=0;i<firstDay;i++) html += `<div class="cal-day empty"></div>`;
+
+  for(let d=1;d<=daysInMonth;d++){
+    const dateObj = new Date(CUR_YEAR, month, d);
+    const isToday = d===TODAY.getDate() && month===TODAY.getMonth();
+    const key = `${sub}_${month}_${d}`;
+    const hasClass = !!state.classDays[key];
+    const bn = dayNames[dateObj.getDay()];
+    html += `<div class="cal-day ${isToday?'today':''} ${hasClass?'class-day':''}"
+      onclick="toggleClassDay('${sub}',${month},${d})"
+      title="${d} ${MONTHS_2026[month]}">
+      <span class="day-num">${d}</span>
+      <span class="day-name">${bn}</span>
+    </div>`;
+  }
+
+  html += `</div>`;
+
+  html += `<button class="pay-btn ${paid?'paid-btn':'unpaid-btn'}" onclick="togglePayment('${sub}',${month})" style="margin-top:14px;">
+    ${paid ? '✅ পেমেন্ট হয়েছে' : '❌ পেমেন্ট বাকি — ক্লিক করুন'}
+  </button>`;
+
+  html += `</div>`;
+  el.innerHTML = html;
+}
+
+function toggleClassDay(sub, month, day) {
+  const key = `${sub}_${month}_${day}`;
+  state.classDays[key] = !state.classDays[key];
+  if(!state.classDays[key]) delete state.classDays[key];
+  saveState();
+  renderClasses();
+}
+
+// ===== TEACHER LOG =====
+function renderTeacherLog() {
+  const el = document.getElementById('teacherLogSection');
+  let html = '';
+  Object.keys(SUBJECTS).forEach(sub => {
+    const s = SUBJECTS[sub];
+    html += `<div class="subject-card ${sub}" style="margin-bottom:16px;">
+      <div class="subject-header">
+        <div class="subject-info">
+          <span class="subject-icon">${s.emoji}</span>
+          <div>
+            <div class="subject-name">${s.name}</div>
+            <div class="subject-teacher">${s.teacher}</div>
+          </div>
+        </div>
+      </div>
+      <hr class="divider">
+      <div style="font-size:12px;color:var(--text2);margin-bottom:10px;font-weight:600;">
+        📝 ক্লাসের সময় ও লেট লগ করুন
+      </div>
+      <div id="log-${sub}"></div>
+      <div class="teacher-log-row" style="margin-top:8px;">
+        <input class="input-field" id="logTime-${sub}" type="time" placeholder="ক্লাসের সময়">
+        <input class="input-field" id="logLate-${sub}" type="number" placeholder="লেট (মিনিট)" min="0">
+        <button class="mini-btn" onclick="addTeacherLog('${sub}')">+ Add</button>
+      </div>
+    </div>`;
+  });
+  el.innerHTML = html;
+  Object.keys(SUBJECTS).forEach(sub => renderSubjectLogs(sub));
+}
+
+function renderSubjectLogs(sub) {
+  const el = document.getElementById('log-'+sub);
+  if(!el) return;
+  const logs = state.teacherLog[sub] || [];
+  if(logs.length===0){
+    el.innerHTML = '<div style="font-size:12px;color:var(--text3);padding:8px;">কোনো লগ নেই</div>';
+    return;
+  }
+  let html = '';
+  logs.forEach((log,i) => {
+    html += `<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:var(--surface2);border-radius:8px;margin-bottom:6px;font-size:13px;">
+      <span>🕐 ${log.date} — ${log.time}</span>
+      <span style="color:${log.late>0?'var(--danger)':'var(--success)'}">
+        ${log.late>0 ? '⚠️ '+log.late+' মিনিট লেট' : '✅ সময়মতো'}
+      </span>
+      <button class="mini-btn danger" style="padding:4px 10px;font-size:11px;" onclick="removeTeacherLog('${sub}',${i})">✕</button>
+    </div>`;
+  });
+  el.innerHTML = html;
+}
+
+function addTeacherLog(sub) {
+  const time = document.getElementById('logTime-'+sub).value;
+  const late = parseInt(document.getElementById('logLate-'+sub).value)||0;
+  if(!time){ alert('সময় দিন!'); return; }
+  if(!state.teacherLog[sub]) state.teacherLog[sub] = [];
+  const now = new Date();
+  const dateStr = `${now.getDate()} ${MONTHS_2026[now.getMonth()]}`;
+  state.teacherLog[sub].push({ date:dateStr, time, late });
+  saveState();
+  renderSubjectLogs(sub);
+  document.getElementById('logTime-'+sub).value='';
+  document.getElementById('logLate-'+sub).value='';
+}
+
+function removeTeacherLog(sub, idx) {
+  state.teacherLog[sub].splice(idx,1);
+  saveState();
+  renderSubjectLogs(sub);
+}
+
+// ===== SUMMARY =====
+function renderSummary() {
+  const el = document.getElementById('summarySection');
+
+  // Build chart data
+  const subNames = Object.keys(SUBJECTS).map(k=>SUBJECTS[k].emoji+' '+SUBJECTS[k].name);
+  const classCounts = Object.keys(SUBJECTS).map(sub => {
+    let c=0;
+    Object.keys(state.classDays||{}).forEach(k=>{if(k.startsWith(sub+'_')&&state.classDays[k])c++;});
+    return c;
+  });
+  const paidAmounts = Object.keys(SUBJECTS).map(sub => {
+    let p=0;
+    for(let m=START_MONTH;m<12;m++) if(state.payments[sub+'_'+m]) p+=SUBJECTS[sub].fee;
+    return p;
+  });
+
+  const totalClasses = classCounts.reduce((a,b)=>a+b,0);
+  const totalPaid = paidAmounts.reduce((a,b)=>a+b,0);
+
+  let html = `
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-val">${totalClasses}</div><div class="stat-lbl">মোট ক্লাস</div></div>
+      <div class="stat-card"><div class="stat-val" style="background:linear-gradient(135deg,var(--success),#86efac);-webkit-background-clip:text;-webkit-text-fill-color:transparent">৳${totalPaid.toLocaleString()}</div><div class="stat-lbl">মোট পেমেন্ট</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📊 Subject ভিত্তিক ক্লাস সংখ্যা</div>
+      <canvas id="barChart" height="200"></canvas>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+      <div class="card-title">🥧 Payment বিতরণ</div>
+      <canvas id="pieChart" height="200"></canvas>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+      <div class="card-title">📅 Month ভিত্তিক ক্লাস</div>
+      <canvas id="lineChart" height="200"></canvas>
+    </div>
+
+    <div class="year-total-card" style="margin-top:16px;">
+      <div class="year-total-label">২০২৬ সালে এখন পর্যন্ত মোট খরচ</div>
+      <div class="year-total-amount"><span>৳</span>${totalPaid.toLocaleString()}</div>
+    </div>
+  `;
+
+  el.innerHTML = html;
+  setTimeout(()=>drawCharts(classCounts, paidAmounts, subNames), 100);
+}
+
+function drawCharts(classCounts, paidAmounts, subNames) {
+  const subColors = ['#3b82f6','#10b981','#f59e0b','#ef4444'];
+
+  // BAR CHART
+  const barCtx = document.getElementById('barChart');
+  if(!barCtx) return;
+  const bCtx = barCtx.getContext('2d');
+  const bW = barCtx.offsetWidth; const bH = 200;
+  barCtx.width = bW; barCtx.height = bH;
+  const barW = (bW-80)/4;
+  const maxVal = Math.max(...classCounts,1);
+
+  classCounts.forEach((val,i) => {
+    const x = 40 + i*barW + barW*0.1;
+    const barHeight = (val/maxVal)*(bH-60);
+    const y = bH-40-barHeight;
+    const grad = bCtx.createLinearGradient(0,y,0,bH-40);
+    grad.addColorStop(0, subColors[i]);
+    grad.addColorStop(1, subColors[i]+'44');
+    bCtx.fillStyle = grad;
+    bCtx.beginPath();
+    bCtx.roundRect(x, y, barW*0.8, barHeight, [6,6,0,0]);
+    bCtx.fill();
+    bCtx.fillStyle = '#94a3b8';
+    bCtx.font = '11px Inter';
+    bCtx.textAlign = 'center';
+    bCtx.fillText(val, x+barW*0.4, y-6);
+    bCtx.fillText(['Physics','Chemistry','English','Math'][i], x+barW*0.4, bH-20);
+  });
+
+  // PIE CHART
+  const pieCtx = document.getElementById('pieChart');
+  if(!pieCtx) return;
+  const pCtx = pieCtx.getContext('2d');
+  const pW = pieCtx.offsetWidth; const pH = 200;
+  pieCtx.width = pW; pieCtx.height = pH;
+  const total = paidAmounts.reduce((a,b)=>a+b,0)||1;
+  let startAngle = -Math.PI/2;
+  const cx = pW/2 - 80; const cy = pH/2; const r = Math.min(cx,cy)-20;
+
+  paidAmounts.forEach((val,i) => {
+    const slice = (val/total)*Math.PI*2;
+    pCtx.beginPath();
+    pCtx.moveTo(cx,cy);
+    pCtx.arc(cx,cy,r,startAngle,startAngle+slice);
+    pCtx.closePath();
+    pCtx.fillStyle = subColors[i];
+    pCtx.fill();
+    pCtx.strokeStyle = '#0a0e1a';
+    pCtx.lineWidth = 2;
+    pCtx.stroke();
+    startAngle += slice;
+  });
+
+  // Legend
+  const subKeys = Object.keys(SUBJECTS);
+  subKeys.forEach((sub,i) => {
+    pCtx.fillStyle = subColors[i];
+    pCtx.fillRect(pW-130, 30+i*28, 14, 14);
+    pCtx.fillStyle = '#94a3b8';
+    pCtx.font = '11px Inter';
+    pCtx.textAlign = 'left';
+    pCtx.fillText(`${SUBJECTS[sub].name.split('(')[0].trim()} ৳${paidAmounts[i].toLocaleString()}`, pW-112, 42+i*28);
+  });
+
+  // LINE CHART (classes per month, July-Dec only)
+  const lineCtx = document.getElementById('lineChart');
+  if(!lineCtx) return;
+  const lCtx = lineCtx.getContext('2d');
+  const lW = lineCtx.offsetWidth; const lH = 200;
+  lineCtx.width = lW; lineCtx.height = lH;
+
+  const monthCounts = Array(6).fill(0); // index 0 = July, 5 = Dec
+  Object.keys(state.classDays||{}).forEach(k => {
+    if(state.classDays[k]) {
+      const parts = k.split('_');
+      if(parts.length>=3) {
+        const mIdx = parseInt(parts[1]) - START_MONTH;
+        if(mIdx>=0 && mIdx<6) monthCounts[mIdx]++;
+      }
+    }
+  });
+
+  const maxM = Math.max(...monthCounts,1);
+  const padL=40, padR=20, padT=20, padB=40;
+  const chartW = lW-padL-padR;
+  const chartH = lH-padT-padB;
+
+  lCtx.strokeStyle = '#2a3550';
+  lCtx.lineWidth = 1;
+  for(let i=0;i<=4;i++){
+    const y = padT+chartH-i*(chartH/4);
+    lCtx.beginPath(); lCtx.moveTo(padL,y); lCtx.lineTo(lW-padR,y); lCtx.stroke();
+    lCtx.fillStyle='#64748b'; lCtx.font='9px Inter'; lCtx.textAlign='right';
+    lCtx.fillText(Math.round(maxM*i/4), padL-4, y+3);
+  }
+
+  const pts = monthCounts.map((v,i)=>({
+    x: padL+i*(chartW/5),
+    y: padT+chartH-(v/maxM)*chartH
+  }));
+
+  const grad = lCtx.createLinearGradient(0,padT,0,lH-padB);
+  grad.addColorStop(0,'rgba(108,99,255,0.3)');
+  grad.addColorStop(1,'rgba(108,99,255,0)');
+  lCtx.beginPath();
+  pts.forEach((p,i)=>i===0?lCtx.moveTo(p.x,p.y):lCtx.lineTo(p.x,p.y));
+  lCtx.lineTo(pts[5].x, lH-padB);
+  lCtx.lineTo(pts[0].x, lH-padB);
+  lCtx.closePath();
+  lCtx.fillStyle = grad; lCtx.fill();
+
+  lCtx.beginPath();
+  lCtx.strokeStyle='#6c63ff'; lCtx.lineWidth=2;
+  pts.forEach((p,i)=>i===0?lCtx.moveTo(p.x,p.y):lCtx.lineTo(p.x,p.y));
+  lCtx.stroke();
+
+  const mnLabels = ['জুলাই','আগস্ট','সেপ্টে','অক্টো','নভেম্বর','ডিসে'];
+  pts.forEach((p,i)=>{
+    lCtx.beginPath();
+    lCtx.arc(p.x,p.y,4,0,Math.PI*2);
+    lCtx.fillStyle='#6c63ff'; lCtx.fill();
+    lCtx.fillStyle='#64748b'; lCtx.font='8px Inter'; lCtx.textAlign='center';
+    lCtx.fillText(mnLabels[i], p.x, lH-padB+14);
+  });
+}
+</script>
+</body>
+</html>
